@@ -202,7 +202,7 @@ module Kino::WAV
     end
 
     private def compute_total_frames(data_size : Int64) : Int64?
-      return nil if data_size == 0xFFFFFFFF_i64
+      return if data_size == 0xFFFFFFFF_i64
       effective_bytes = if offset = @data_offset
                           # Clamp declared size to actual seekable stream length so truncated files never overrun
                           @io.seek(0, IO::Seek::End)
