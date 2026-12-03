@@ -1,0 +1,7 @@
+name: kino-wav
+version: 0.1.0
+description: Pure-Crystal RIFF/WAVE audio encoder and streaming decoder (PCM8/16/24/32 & IEEE Float32)
+crystal: ">= 1.19.1"
+license: MIT
+authors:
+  - Stephen Belanger <admin@stephenbelanger.com>
