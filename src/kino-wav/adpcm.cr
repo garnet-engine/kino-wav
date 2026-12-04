@@ -26,68 +26,6 @@ module Kino::WAV
     MS_COEFF1 = StaticArray[256, 512, 0, 192, 240, 460, 392]
     MS_COEFF2 = StaticArray[0, -256, 0, 64, 0, -208, -232]
 
-    def self.decode_ulaw(u : UInt8) : Float32
-      v = (~u).to_i32
-      sign = v & 0x80
-      exp = (v >> 4) & 0x07
-      mant = v & 0x0F
-      sample = ((mant << 3) + 0x84) << exp
-      sample -= 0x84
-      pcm = sign != 0 ? -sample : sample
-      (pcm.to_f32 / 32768.0_f32).clamp(-1.0_f32, 1.0_f32)
-    end
-
-    def self.encode_ulaw(sample : Float32) : UInt8
-      pcm = (sample.clamp(-1.0_f32, 1.0_f32) * 32767.0_f32).round.to_i32.clamp(-32768, 32767)
-      sign = pcm < 0 ? 0x80 : 0
-      mag = pcm < 0 ? -pcm : pcm
-      mag = 32635 if mag > 32635
-      mag += 0x84
-      exp = 7
-      mask = 0x4000
-      while exp > 0 && (mag & mask) == 0
-        exp -= 1
-        mask >>= 1
-      end
-      mant = (mag >> (exp + 3)) & 0x0F
-      (~(sign | (exp << 4) | mant) & 0xFF).to_u8
-    end
-
-    def self.decode_alaw(a : UInt8) : Float32
-      v = (a ^ 0x55_u8).to_i32
-      t = (v & 0x0F) << 4
-      seg = (v & 0x70) >> 4
-      case seg
-      when 0 then t += 8
-      when 1 then t += 0x108
-      else
-        t += 0x108
-        t <<= (seg - 1)
-      end
-      pcm = (v & 0x80) != 0 ? t : -t
-      (pcm.to_f32 / 32768.0_f32).clamp(-1.0_f32, 1.0_f32)
-    end
-
-    def self.encode_alaw(sample : Float32) : UInt8
-      pcm = (sample.clamp(-1.0_f32, 1.0_f32) * 32767.0_f32).round.to_i32.clamp(-32768, 32767)
-      sign = pcm >= 0 ? 0x80 : 0
-      mag = pcm < 0 ? -pcm : pcm
-      mag = 32767 if mag > 32767
-      if mag >= 256
-        exp = 7
-        mask = 0x4000
-        while exp > 1 && (mag & mask) == 0
-          exp -= 1
-          mask >>= 1
-        end
-        mant = (mag >> (exp + 3)) & 0x0F
-        out_b = sign | (exp << 4) | mant
-      else
-        out_b = sign | (mag >> 4)
-      end
-      ((out_b ^ 0x55) & 0xFF).to_u8
-    end
-
     def self.ima_step(nibble : Int32, predictor : Int32, step_idx : Int32) : Tuple(Int32, Int32)
       step = IMA_STEP_TABLE[step_idx]
       diff = step >> 3

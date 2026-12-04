@@ -5,3 +5,8 @@ crystal: ">= 1.19.1"
 license: MIT
 authors:
   - Stephen Belanger <admin@stephenbelanger.com>
+
+dependencies:
+  kino-pcm:
+    github: garnet-engine/kino-pcm
+    branch: main
