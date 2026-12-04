@@ -59,11 +59,11 @@ module Kino::WAV
         @io.write(buf)
         @data_bytes += buf.size
       in .a_law?
-        buf = Bytes.new(samples.size) { |i| Codecs.encode_alaw(samples[i].finite? ? samples[i] : 0.0_f32) }
+        buf = Bytes.new(samples.size) { |i| ::Kino::PCM::G711.encode_alaw(samples[i].finite? ? samples[i] : 0.0_f32) }
         @io.write(buf)
         @data_bytes += buf.size
       in .u_law?
-        buf = Bytes.new(samples.size) { |i| Codecs.encode_ulaw(samples[i].finite? ? samples[i] : 0.0_f32) }
+        buf = Bytes.new(samples.size) { |i| ::Kino::PCM::G711.encode_ulaw(samples[i].finite? ? samples[i] : 0.0_f32) }
         @io.write(buf)
         @data_bytes += buf.size
       end

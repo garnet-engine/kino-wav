@@ -267,9 +267,9 @@ module Kino::WAV
                      val = le.decode(Float32, src[off, 4])
                      val.finite? ? val.clamp(-1.0_f32, 1.0_f32) : 0.0_f32
                    when FORMAT_ALAW
-                     Codecs.decode_alaw(src[off])
+                     ::Kino::PCM::G711.decode_alaw(src[off])
                    when FORMAT_ULAW
-                     Codecs.decode_ulaw(src[off])
+                     ::Kino::PCM::G711.decode_ulaw(src[off])
                    else
                      case @bits_per_sample
                      when 8

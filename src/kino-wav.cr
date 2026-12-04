@@ -1,3 +1,5 @@
+require "kino-pcm"
+
 module Kino::WAV
   class Error < Exception
   end
